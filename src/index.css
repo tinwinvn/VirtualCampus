@@ -1,0 +1,210 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/* ------------------------------------------------------------------
+ * Design tokens
+ * Every colour / radius / shadow used in the UI comes from here so the
+ * look can be re-themed in one place.
+ * ------------------------------------------------------------------ */
+@theme {
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Brand */
+  --color-primary: #17365d;
+  --color-primary-hover: #0f2747;
+  --color-primary-50: #eef3fa;
+  --color-primary-100: #d9e4f2;
+  --color-secondary: #2563eb;
+  --color-secondary-hover: #1d4ed8;
+  --color-secondary-50: #eff6ff;
+
+  /* Neutrals */
+  --color-surface: #f5f7fa;
+  --color-ink: #1f2937;
+  --color-muted: #4b5563;
+  --color-line: #e5e7eb;
+
+  /* Map */
+  --color-map-ground: #eef3f8;
+  --color-map-outside: #d6dbe1;
+  --color-map-road: #17365d;
+
+  /* Radius */
+  --radius-card: 1rem;
+  --radius-panel: 1.25rem;
+
+  /* Elevation */
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.06);
+  --shadow-panel: 0 8px 32px rgb(15 23 42 / 0.14), 0 2px 6px rgb(15 23 42 / 0.06);
+  --shadow-float: 0 12px 40px rgb(15 23 42 / 0.22);
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-in: fade-in 400ms var(--ease-out-soft) both;
+  --animate-slide-up: slide-up 320ms var(--ease-out-soft) both;
+  --animate-slide-in-right: slide-in-right 320ms var(--ease-out-soft) both;
+  --animate-slide-in-left: slide-in-left 280ms var(--ease-out-soft) both;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slide-in-right {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes slide-in-left {
+    from { opacity: 0; transform: translateX(-24px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role='button'],
+  a {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.14em] text-secondary uppercase;
+  }
+  .glass {
+    @apply border border-white/60 bg-white/92 backdrop-blur-md;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(148 163 184 / 0.6) transparent;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Campus map (SVG)
+ * ------------------------------------------------------------------ */
+.map-shape {
+  transition: opacity 200ms ease, filter 200ms ease;
+  outline: none;
+}
+.map-shape .map-shape__body {
+  transition: fill 200ms ease, stroke 200ms ease, stroke-width 200ms ease;
+}
+.map-shape[data-interactive='true']:hover .map-shape__body {
+  filter: brightness(1.12);
+}
+.map-shape:focus-visible .map-shape__body {
+  stroke: #f59e0b;
+  stroke-width: 6;
+}
+.map-shape[data-selected='true'] .map-shape__body {
+  stroke: var(--color-secondary);
+  stroke-width: 6;
+}
+.map-shape[data-selected='true'] .map-shape__halo {
+  opacity: 1;
+}
+.map-shape__halo {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.map-pulse {
+  animation: map-pulse 1.8s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes map-pulse {
+  from { transform: scale(0.6); opacity: 0.7; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+
+/* ------------------------------------------------------------------
+ * Panorama hotspots (rendered inside Photo Sphere Viewer)
+ * ------------------------------------------------------------------ */
+.pano-hotspot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--color-primary);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+  border: 3px solid rgb(255 255 255 / 0.9);
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+}
+.pano-hotspot::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: inherit;
+  border: 2px solid rgb(255 255 255 / 0.75);
+  animation: hotspot-ring 2.2s ease-out infinite;
+}
+.pano-hotspot:hover {
+  background: var(--color-secondary);
+  color: #fff;
+}
+.pano-hotspot svg {
+  width: 26px;
+  height: 26px;
+}
+@keyframes hotspot-ring {
+  from { transform: scale(0.85); opacity: 0.9; }
+  to { transform: scale(1.35); opacity: 0; }
+}
+/* PSV tooltip -> match design system */
+.psv-tooltip {
+  border-radius: 10px !important;
+  background: rgb(15 23 42 / 0.88) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+.psv-container {
+  font-family: var(--font-sans);
+}
+/* We render our own loading state */
+.psv-loader-container {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------------
+ * Reduced motion
+ * ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,123 @@
+import { Hand } from 'lucide-react'
+import { useCallback, useMemo, useState } from 'react'
+import { cn } from '@/utils/cn'
+import { useSearchParams } from 'react-router'
+import { LocationDetailDrawer } from '@/components/location/LocationDetailDrawer'
+import { CampusMap } from '@/components/map/CampusMap'
+import { CategoryFilter } from '@/components/map/CategoryFilter'
+import { MapSearch } from '@/components/map/MapSearch'
+import { EmptyState, Spinner } from '@/components/ui/Feedback'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useLanguage } from '@/hooks/useLanguage'
+import { useCampus } from '@/hooks/useLocations'
+import type { CategoryId, Location } from '@/types/location'
+
+export default function MapPage() {
+  const { t } = useLanguage()
+  const { data, isLoading, isError, refetch } = useCampus()
+  const [params, setParams] = useSearchParams()
+  const [focusToken, setFocusToken] = useState(() => (params.get('loc') ? 1 : 0))
+  useDocumentTitle(t.map.pageTitle)
+
+  const selectedId = params.get('loc')
+  const categoryParam = params.get('cat') as CategoryId | null
+  const category = categoryParam && data?.categoryById.has(categoryParam) ? categoryParam : null
+  const selected = selectedId ? (data?.byId.get(selectedId) ?? null) : null
+
+  const updateParams = useCallback(
+    (next: { loc?: string | null; cat?: string | null }) => {
+      setParams(
+        (prev) => {
+          const p = new URLSearchParams(prev)
+          for (const [k, v] of Object.entries(next)) {
+            if (v === undefined) continue
+            if (v === null) p.delete(k)
+            else p.set(k, v)
+          }
+          return p
+        },
+        { replace: true },
+      )
+    },
+    [setParams],
+  )
+
+  const select = useCallback((loc: Location) => updateParams({ loc: loc.id }), [updateParams])
+  const close = useCallback(() => updateParams({ loc: null }), [updateParams])
+
+  const counts = useMemo(() => {
+    const c: Partial<Record<CategoryId, number>> = {}
+    data?.locations.forEach((loc) => (c[loc.category] = (c[loc.category] ?? 0) + 1))
+    return c
+  }, [data])
+
+  const isActive = useCallback((loc: Location) => !category || loc.category === category, [category])
+
+  if (isLoading) {
+    return (
+      <div className="grid h-full place-items-center bg-surface">
+        <Spinner label={t.common.loading} />
+      </div>
+    )
+  }
+  if (isError || !data) {
+    return (
+      <div className="grid h-full place-items-center">
+        <EmptyState title={t.common.errorTitle} body={t.common.errorBody} action={<button onClick={refetch} className="font-semibold text-secondary">{t.common.retry}</button>} />
+      </div>
+    )
+  }
+
+  return (
+    <div className="relative h-full overflow-hidden">
+      <h1 className="sr-only">{t.map.pageTitle}</h1>
+      <CampusMap locations={data.locations} selectedId={selectedId} onSelect={select} isActive={isActive} focusToken={focusToken} controlsClassName={selected ? 'md:right-[432px]!' : undefined} />
+
+      {/* Search + filters */}
+      <div className={cn('pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-2 p-3 md:p-4', selected && 'md:pr-[432px]')}>
+        <MapSearch
+          locations={data.locations}
+          onPick={(loc) => {
+            if (category && loc.category !== category) updateParams({ cat: null })
+            select(loc)
+            setFocusToken((n) => n + 1)
+          }}
+          className="pointer-events-auto w-full max-w-md"
+        />
+        <CategoryFilter
+          categories={data.categories}
+          counts={counts}
+          value={category}
+          onChange={(cat) => updateParams({ cat })}
+          className="pointer-events-auto -mx-3 px-3 md:mx-0 md:px-0"
+        />
+      </div>
+
+      {/* Route legend + gesture hint */}
+      <div className="pointer-events-none absolute bottom-4 left-4 z-10 hidden flex-col gap-2 md:flex">
+        <div className="glass rounded-2xl p-3 text-xs shadow-soft">
+          <p className="mb-1.5 font-semibold text-ink">{t.map.legend}</p>
+          <p className="flex items-center gap-2 text-ink">
+            <span className="h-1 w-6 rounded bg-secondary" aria-hidden />
+            {t.map.motorbikeIn}
+          </p>
+          <p className="mt-1 flex items-center gap-2 text-ink">
+            <span className="h-1 w-6 rounded bg-green-600" aria-hidden />
+            {t.map.motorbikeOut}
+          </p>
+        </div>
+        <p className="flex items-center gap-2 rounded-full bg-slate-900/70 px-3 py-1.5 text-xs font-medium text-white">
+          <Hand className="size-3.5" aria-hidden />
+          {t.map.hint}
+        </p>
+      </div>
+
+      {selected && (
+        <>
+          <div className="fixed inset-0 z-30 animate-fade-in bg-slate-950/30 md:hidden" onClick={close} aria-hidden />
+          <LocationDetailDrawer location={selected} onClose={close} onSelectLocation={select} />
+        </>
+      )}
+    </div>
+  )
+}
