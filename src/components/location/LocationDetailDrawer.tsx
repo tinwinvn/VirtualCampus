@@ -1,4 +1,4 @@
-import { AlertCircle, Building2, Layers, Map as MapIcon, MapPin, Rotate3d, X } from 'lucide-react'
+import { AlertCircle, Building2, Layers, Map as MapIcon, MapPin, Navigation, Rotate3d, X } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ImageGallery } from '@/components/gallery/ImageGallery'
@@ -22,6 +22,8 @@ interface LocationDetailDrawerProps {
   hideTourCta?: boolean
   /** Navigate to another location from the "connections" list. */
   onSelectLocation?: (location: Location) => void
+  /** Show a "Directions" button that starts wayfinding to this location. */
+  onDirections?: (location: Location) => void
 }
 
 /**
@@ -29,7 +31,7 @@ interface LocationDetailDrawerProps {
  * Desktop/tablet: floating side drawer. Mobile: bottom sheet.
  * Non-modal so the map stays usable; Esc closes it.
  */
-export function LocationDetailDrawer({ location, onClose, showMapLink = false, hideTourCta = false, onSelectLocation }: LocationDetailDrawerProps) {
+export function LocationDetailDrawer({ location, onClose, showMapLink = false, hideTourCta = false, onSelectLocation, onDirections }: LocationDetailDrawerProps) {
   const { t, l } = useLanguage()
   const { photo } = useMedia()
   const { data } = useCampus()
@@ -178,8 +180,21 @@ export function LocationDetailDrawer({ location, onClose, showMapLink = false, h
         </div>
       </div>
 
-      {(!hideTourCta || showMapLink) && (
+      {(!hideTourCta || showMapLink || onDirections) && (
         <footer className="flex gap-2 border-t border-line bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          {onDirections && (
+            <button
+              type="button"
+              onClick={() => onDirections(location)}
+              className={cn(
+                'inline-flex h-13 items-center justify-center gap-2 rounded-full border border-secondary px-5 text-sm font-semibold text-secondary transition-colors hover:bg-secondary-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-secondary',
+                hideTourCta && !showMapLink && 'flex-1',
+              )}
+            >
+              <Navigation className="size-5" aria-hidden />
+              {t.wayfinding.directions}
+            </button>
+          )}
           {!hideTourCta && (
             <ButtonLink to={`/tour/${location.id}`} size="lg" className="flex-1" icon={<Rotate3d className="size-5" aria-hidden />}>
               {t.detail.tourThis}

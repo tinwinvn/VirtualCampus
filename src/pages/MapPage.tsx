@@ -1,15 +1,18 @@
 import { Hand } from 'lucide-react'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { cn } from '@/utils/cn'
 import { useSearchParams } from 'react-router'
 import { LocationDetailDrawer } from '@/components/location/LocationDetailDrawer'
 import { CampusMap } from '@/components/map/CampusMap'
 import { CategoryFilter } from '@/components/map/CategoryFilter'
 import { MapSearch } from '@/components/map/MapSearch'
+import { DirectionsPanel } from '@/components/navigation/DirectionsPanel'
+import { RouteOverlay } from '@/components/navigation/RouteOverlay'
 import { EmptyState, Spinner } from '@/components/ui/Feedback'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useLanguage } from '@/hooks/useLanguage'
 import { useCampus } from '@/hooks/useLocations'
+import { GPS_ORIGIN, useNavigation } from '@/hooks/useNavigation'
 import type { CategoryId, Location } from '@/types/location'
 
 export default function MapPage() {
@@ -24,8 +27,16 @@ export default function MapPage() {
   const category = categoryParam && data?.categoryById.has(categoryParam) ? categoryParam : null
   const selected = selectedId ? (data?.byId.get(selectedId) ?? null) : null
 
+  // Wayfinding state lives in the URL: ?to=<location id>&from=<location id | gps>
+  const toParam = params.get('to')
+  const fromParam = params.get('from')
+  const destination = toParam ? (data?.byId.get(toParam) ?? null) : null
+  const origin = fromParam === GPS_ORIGIN || (fromParam && data?.byId.has(fromParam)) ? fromParam : null
+  const navigating = !!destination
+  const nav = useNavigation(origin, destination?.id ?? null)
+
   const updateParams = useCallback(
-    (next: { loc?: string | null; cat?: string | null }) => {
+    (next: { loc?: string | null; cat?: string | null; to?: string | null; from?: string | null }) => {
       setParams(
         (prev) => {
           const p = new URLSearchParams(prev)
@@ -42,7 +53,21 @@ export default function MapPage() {
     [setParams],
   )
 
-  const select = useCallback((loc: Location) => updateParams({ loc: loc.id }), [updateParams])
+  const select = useCallback(
+    (loc: Location) => (navigating ? updateParams({ to: loc.id }) : updateParams({ loc: loc.id })),
+    [navigating, updateParams],
+  )
+  const startDirections = useCallback((loc: Location) => updateParams({ to: loc.id, loc: null }), [updateParams])
+  const endDirections = useCallback(() => updateParams({ to: null, from: null }), [updateParams])
+
+  useEffect(() => {
+    if (!navigating) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') endDirections()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navigating, endDirections])
   const close = useCallback(() => updateParams({ loc: null }), [updateParams])
 
   const counts = useMemo(() => {
@@ -71,10 +96,14 @@ export default function MapPage() {
   return (
     <div className="relative h-full overflow-hidden">
       <h1 className="sr-only">{t.map.pageTitle}</h1>
-      <CampusMap locations={data.locations} selectedId={selectedId} onSelect={select} isActive={isActive} focusToken={focusToken} controlsClassName={selected ? 'md:right-[432px]!' : undefined} />
+      <CampusMap locations={data.locations} selectedId={selectedId} onSelect={select} isActive={isActive} focusToken={focusToken}
+        overlay={navigating ? <RouteOverlay nav={nav} /> : undefined}
+        followPoint={navigating ? (nav.userPoint ?? nav.originPoint) : null}
+        controlsClassName={selected || navigating ? 'md:right-[432px]!' : undefined}
+      />
 
       {/* Search + filters */}
-      <div className={cn('pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-2 p-3 md:p-4', selected && 'md:pr-[432px]')}>
+      <div className={cn('pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-2 p-3 md:p-4', (selected || navigating) && 'md:pr-[432px]')}>
         <MapSearch
           locations={data.locations}
           onPick={(loc) => {
@@ -112,10 +141,22 @@ export default function MapPage() {
         </p>
       </div>
 
-      {selected && (
+      {destination && (
+        <DirectionsPanel
+          locations={data.locations}
+          origin={origin}
+          destination={destination}
+          nav={nav}
+          onOriginChange={(next) => updateParams({ from: next })}
+          onDestinationChange={(id) => updateParams({ to: id })}
+          onClose={endDirections}
+        />
+      )}
+
+      {selected && !navigating && (
         <>
           <div className="fixed inset-0 z-30 animate-fade-in bg-slate-950/30 md:hidden" onClick={close} aria-hidden />
-          <LocationDetailDrawer location={selected} onClose={close} onSelectLocation={select} />
+          <LocationDetailDrawer location={selected} onClose={close} onSelectLocation={select} onDirections={startDirections} />
         </>
       )}
     </div>

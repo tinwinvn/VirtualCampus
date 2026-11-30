@@ -1,12 +1,12 @@
 import { Maximize2, Minus, Plus } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { IconButton } from '@/components/ui/IconButton'
 import { useLanguage } from '@/hooks/useLanguage'
 import { usePanZoom } from '@/hooks/usePanZoom'
 import { MAP_VIEWBOX } from '@/services/data/mapLayout'
 import type { Location } from '@/types/location'
 import { cn } from '@/utils/cn'
-import { shapeCenter } from '@/utils/geometry'
+import { shapeCenter, type Point } from '@/utils/geometry'
 import { CampusMapSvg } from './CampusMapSvg'
 
 interface CampusMapProps {
@@ -16,6 +16,10 @@ interface CampusMapProps {
   isActive?: (location: Location) => boolean
   /** Increment to programmatically centre on the selected location (e.g. after a search). */
   focusToken?: number
+  /** Drawn on top of the map (inside the pan/zoom transform), e.g. a navigation route. */
+  overlay?: ReactNode
+  /** Keeps this point centred whenever it changes (e.g. the user's live position). */
+  followPoint?: Point | null
   className?: string
   /** Extra classes for the zoom control stack (e.g. shift it beside an open drawer). */
   controlsClassName?: string
@@ -24,7 +28,7 @@ interface CampusMapProps {
 const VB = `${MAP_VIEWBOX.x} ${MAP_VIEWBOX.y} ${MAP_VIEWBOX.width} ${MAP_VIEWBOX.height}`
 
 /** Interactive campus map: pan, zoom, pinch, keyboard, selection. */
-export function CampusMap({ locations, selectedId, onSelect, isActive, focusToken = 0, className, controlsClassName }: CampusMapProps) {
+export function CampusMap({ locations, selectedId, onSelect, isActive, focusToken = 0, overlay, followPoint, className, controlsClassName }: CampusMapProps) {
   const { t } = useLanguage()
   const svgRef = useRef<SVGSVGElement>(null)
   const pz = usePanZoom(svgRef, { viewBox: MAP_VIEWBOX, minZoom: 1, maxZoom: 5 })
@@ -36,6 +40,13 @@ export function CampusMap({ locations, selectedId, onSelect, isActive, focusToke
     if (loc) focus(shapeCenter(loc.mapShape), 2.2)
     // Only react to explicit focus requests.
   }, [focusToken])
+
+  const followX = followPoint?.x
+  const followY = followPoint?.y
+  useEffect(() => {
+    if (followX === undefined || followY === undefined) return
+    focus({ x: followX, y: followY }, 2.2)
+  }, [followX, followY, focus])
 
   const handleSelect = (loc: Location) => {
     if (pz.consumeDrag()) return
@@ -62,7 +73,9 @@ export function CampusMap({ locations, selectedId, onSelect, isActive, focusToke
             transition: pz.animating ? 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
           }}
         >
-          <CampusMapSvg locations={locations} selectedId={selectedId} onSelect={handleSelect} isActive={isActive} />
+          <CampusMapSvg locations={locations} selectedId={selectedId} onSelect={handleSelect} isActive={isActive}>
+            {overlay}
+          </CampusMapSvg>
         </g>
       </svg>
 
