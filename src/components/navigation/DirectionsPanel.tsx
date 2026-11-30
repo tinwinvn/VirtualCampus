@@ -97,7 +97,9 @@ export function DirectionsPanel({ locations, origin, destination, nav, onOriginC
 
         <Summary nav={nav} origin={origin} destinationName={l(destination.name)} />
 
-        {origin === GPS_ORIGIN && !nav.calibrated && (
+        {origin === GPS_ORIGIN && nav.fix && <Calibrate nav={nav} places={places} />}
+
+        {origin === GPS_ORIGIN && !nav.calibrated && nav.status !== 'error' && (
           <Notice tone="warn" icon={<TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />}>
             {w.uncalibrated}
           </Notice>
@@ -172,15 +174,67 @@ function Summary({ nav, origin, destinationName }: { nav: NavigationState; origi
     tone = 'info'
   } else if (nav.status === 'same') message = w.same
   else if (nav.status === 'outside') message = w.outside
+  else if (nav.status === 'weak') message = format(w.weak, { n: nav.accuracyM })
   else if (nav.status === 'noRoute') message = w.noRoute
-  else if (nav.status === 'error') message = nav.geoError === 'denied' ? w.denied : nav.geoError === 'unsupported' ? w.unsupported : w.unavailable
+  else if (nav.status === 'error') message = nav.geoError === 'insecure' ? w.insecure : nav.geoError === 'denied' ? w.denied : nav.geoError === 'unsupported' ? w.unsupported : w.unavailable
   if (!message) return null
   return (
     <div className="mt-5" role="status">
       <Notice tone={tone} icon={tone === 'info' ? <Info className="mt-0.5 size-4 shrink-0" aria-hidden /> : <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />}>
         {message}
       </Notice>
+      <Diagnostics nav={nav} />
     </div>
+  )
+}
+
+/** One-tap alignment of GPS to the map: "I am standing at …". */
+function Calibrate({ nav, places }: { nav: NavigationState; places: Location[] }) {
+  const { t, l } = useLanguage()
+  const w = t.wayfinding
+  return (
+    <div className="mt-4 rounded-xl bg-surface p-3 ring-1 ring-line">
+      <label className="block">
+        <span className="mb-1 block text-xs font-semibold text-ink">{w.calibrateTitle}</span>
+        <span className="mb-2 block text-xs leading-relaxed text-muted">{w.calibrateBody}</span>
+        <span className="relative block">
+          <select
+            value=""
+            onChange={(e) => e.target.value && nav.calibrateAt(e.target.value)}
+            className="h-11 w-full cursor-pointer appearance-none rounded-lg bg-white pr-9 pl-3 text-sm font-semibold text-ink ring-1 ring-line"
+          >
+            <option value="">{w.calibratePick}</option>
+            {places.map((x) => (
+              <option key={x.id} value={x.id}>
+                {l(x.name)}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted" aria-hidden />
+        </span>
+      </label>
+      {nav.hasOffset && (
+        <button type="button" onClick={nav.resetOffset} className="mt-2 text-xs font-semibold text-secondary underline-offset-2 hover:underline">
+          {w.calibrateReset}
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** What the device reported, so a failed fix can be diagnosed on the spot. */
+function Diagnostics({ nav }: { nav: NavigationState }) {
+  const { t } = useLanguage()
+  if (!nav.fix) return null
+  return (
+    <p className="mt-2 text-xs leading-relaxed text-muted tabular-nums">
+      {format(t.wayfinding.diagnostics, {
+        lat: nav.fix.lat.toFixed(6),
+        lng: nav.fix.lng.toFixed(6),
+        acc: Math.round(nav.fix.accuracy),
+        off: nav.offPathM ?? '–',
+      })}
+    </p>
   )
 }
 
