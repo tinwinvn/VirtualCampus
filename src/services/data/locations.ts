@@ -9,7 +9,7 @@
  *   The placeholder spheres below exist only so the 360° viewer can be demonstrated.
  * ✎ `TOUR_EDGES` are sample walking connections based on map adjacency.
  */
-import type { LocalizedText, Location, MediaImage } from '@/types/location'
+import type { LocalizedText, Location, MediaImage, Room } from '@/types/location'
 
 type LocationSeed = Omit<Location, 'thumbnail' | 'images' | 'tourConnections'> & {
   /** Number of placeholder photos to generate (ignored when `images` is provided). */
@@ -22,6 +22,22 @@ const t = (vi: string, en: string): LocalizedText => ({ vi, en })
 
 /** Placeholder sphere (demo only). Swap for `{ src: '/media/<id>/pano.jpg', northOffset: 0 }`. */
 const demoPano = (id: string) => ({ src: `placeholder:pano:${id}`, northOffset: 0 })
+
+/** Real room photos by room code, e.g. A203: ['/media/rooms/A203.jpg']. Others show a placeholder. */
+const ROOM_PHOTOS: Record<string, string[]> = {}
+
+const room = (code: string, floor: number, name?: LocalizedText): Room => ({
+  code,
+  floor,
+  name,
+  images: (ROOM_PHOTOS[code] ?? [`placeholder:photo:room:${code}`]).map((src) => ({ src })),
+})
+
+/** ASSUMED numbering <building><floor><nn>, e.g. A203 — confirm against the door signs. */
+const numberedRooms = (building: string, perFloor: number, firstOnGround = 1): Room[] =>
+  [1, 2, 3, 4].flatMap((floor) =>
+    Array.from({ length: perFloor }, (_, i) => room(`${building}${floor}${String(i + (floor === 1 ? firstOnGround : 1)).padStart(2, '0')}`, floor)),
+  )
 
 const SEEDS: LocationSeed[] = [
   // ── Entrance & front campus ──────────────────────────────────────
@@ -96,6 +112,8 @@ const SEEDS: LocationSeed[] = [
     ),
     mapShape: { kind: 'rect', x: 94, y: 697, w: 132, h: 441, r: 2 },
     mapLabel: { y: 950, fontSize: 22 },
+    floors: t('4 tầng', '4 floors'),
+    rooms: numberedRooms('A', 8),
     facilities: [t('Hội trường A (tầng 4)', 'Hall A (4th floor)'), t('Văn phòng Đoàn (tầng 1)', 'Youth Union Office (1st floor)')],
     panoramaAsset: demoPano('khu-a'),
     featured: true,
@@ -129,6 +147,8 @@ const SEEDS: LocationSeed[] = [
     name: t('Khu C', 'Building C'),
     category: 'academic',
     description: t('Dãy nhà ngoài cùng phía tây, nằm song song với Khu A.', 'The westernmost building, running parallel to Building A.'),
+    floors: t('4 tầng', '4 floors'),
+    rooms: numberedRooms('C', 8),
     mapShape: { kind: 'rect', x: 25, y: 697, w: 60, h: 441, r: 2 },
     mapLabel: { rotate: -90, fontSize: 20 },
     panoramaAsset: null,
@@ -172,7 +192,10 @@ const SEEDS: LocationSeed[] = [
     ),
     mapShape: { kind: 'rect', x: 240, y: 627, w: 323, h: 79, r: 2 },
     mapLabel: { x: 315, fontSize: 22 },
-    facilities: [t('Hội trường E', 'Hall E')],
+    floors: t('4 tầng', '4 floors'),
+    // E101 is the meeting room, so the five ordinary ground-floor rooms start at E102.
+    rooms: [room('E101', 1, t('Phòng họp E101', 'Meeting room E101')), ...numberedRooms('E', 5, 2)],
+    facilities: [t('Hội trường E (tầng 1)', 'Hall E (1st floor)'), t('Phòng họp E101 (tầng 1)', 'Meeting room E101 (1st floor)')],
     panoramaAsset: demoPano('khu-e'),
     featured: true,
   },
@@ -181,8 +204,9 @@ const SEEDS: LocationSeed[] = [
     name: t('Hội trường E', 'Hall E'),
     category: 'hall',
     parentId: 'khu-e',
-    description: t('Hội trường thuộc Khu E.', 'Auditorium within Building E.'),
+    description: t('Hội trường nằm tại tầng 1, Khu E.', 'Auditorium on the 1st floor of Building E.'),
     buildingOrArea: t('Khu E', 'Building E'),
+    floors: t('Tầng 1', '1st floor'),
     mapShape: { kind: 'rect', x: 400, y: 630, w: 156, h: 57 },
     mapLabel: { fontSize: 14 },
     panoramaAsset: null,

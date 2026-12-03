@@ -78,3 +78,33 @@ export function createProjector(anchors: readonly GeoAnchor[]): GeoProjector | n
     metersPerUnit: 1 / Math.sqrt(det),
   }
 }
+
+/** A raw GPS-projected map point paired with the real map point the user stood at. */
+export interface CalPair {
+  p: Point
+  t: Point
+}
+
+/** Pairs closer than this (map units) cannot define a scale. */
+export const MIN_PAIR_UNITS = 30
+
+/**
+ * Map a raw projected point through hand calibration. One pair shifts the map;
+ * two pairs also fix scale and rotation (similarity transform). `scale` is the
+ * true map units per raw unit.
+ */
+export function applyCal(cal: readonly CalPair[], raw: Point): { point: Point; scale: number } {
+  if (cal.length === 2 && Math.hypot(cal[1].p.x - cal[0].p.x, cal[1].p.y - cal[0].p.y) >= MIN_PAIR_UNITS) {
+    const [{ p: p0, t: t0 }, { p: p1, t: t1 }] = cal
+    const dpx = p1.x - p0.x
+    const dpy = p1.y - p0.y
+    const n2 = dpx * dpx + dpy * dpy
+    const zr = ((t1.x - t0.x) * dpx + (t1.y - t0.y) * dpy) / n2
+    const zi = ((t1.y - t0.y) * dpx - (t1.x - t0.x) * dpy) / n2
+    const dx = raw.x - p0.x
+    const dy = raw.y - p0.y
+    return { point: { x: t0.x + zr * dx - zi * dy, y: t0.y + zr * dy + zi * dx }, scale: Math.hypot(zr, zi) }
+  }
+  const last = cal[cal.length - 1]
+  return last ? { point: { x: last.t.x + raw.x - last.p.x, y: last.t.y + raw.y - last.p.y }, scale: 1 } : { point: raw, scale: 1 }
+}

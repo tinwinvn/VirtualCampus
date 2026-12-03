@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { IconButton } from '@/components/ui/IconButton'
 import { SmartImage } from '@/components/ui/SmartImage'
 import { format } from '@/i18n'
@@ -11,6 +11,10 @@ export interface GalleryItem {
   src: string
   alt: string
   caption?: string
+  /** Text printed under the thumbnail. */
+  label?: string
+  /** Extra control shown under the enlarged image. */
+  action?: ReactNode
 }
 
 interface ImageGalleryProps {
@@ -62,6 +66,7 @@ export function ImageGallery({ items, layout = 'grid', className }: ImageGallery
                 wrapperClassName={cn('size-full', layout !== 'mosaic' && 'aspect-[4/3]')}
                 className="transition-transform duration-500 group-hover:scale-[1.04]"
               />
+              {item.label && <span className="block truncate py-1 text-xs font-semibold text-ink">{item.label}</span>}
             </button>
           </li>
         ))}
@@ -86,6 +91,7 @@ export function ImageGallery({ items, layout = 'grid', className }: ImageGallery
             <p className="text-center text-sm text-white/90">
               {current.caption ?? current.alt} · {index! + 1}/{items.length}
             </p>
+            {current.action}
             <IconButton label={t.common.close} tone="dark" onClick={() => setIndex(null)} className="absolute top-4 right-4">
               <X className="size-5" />
             </IconButton>

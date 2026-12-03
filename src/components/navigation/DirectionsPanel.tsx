@@ -1,11 +1,11 @@
 import { ArrowDownUp, CheckCircle2, ChevronDown, Crosshair, Footprints, Info, TriangleAlert, X } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { IconButton } from '@/components/ui/IconButton'
 import { useLanguage } from '@/hooks/useLanguage'
 import { GPS_ORIGIN, type NavigationState } from '@/hooks/useNavigation'
 import { format } from '@/i18n'
 import { NAV_ENTRANCES } from '@/services/data/navGraph'
-import type { Location } from '@/types/location'
+import type { Location, Room } from '@/types/location'
 import { cn } from '@/utils/cn'
 
 interface DirectionsPanelProps {
@@ -13,14 +13,19 @@ interface DirectionsPanelProps {
   /** Location id, GPS_ORIGIN, or null while nothing is chosen. */
   origin: string | null
   destination: Location
+  /** Room inside the destination building, if one was asked for. */
+  room: Room | null
   nav: NavigationState
   onOriginChange: (origin: string | null) => void
   onDestinationChange: (id: string) => void
+  /** Hide the panel; the route stays on the map. */
   onClose: () => void
+  /** Stop navigating and clear the route. */
+  onEnd: () => void
 }
 
 /** Directions UI: desktop side panel, mobile bottom sheet. */
-export function DirectionsPanel({ locations, origin, destination, nav, onOriginChange, onDestinationChange, onClose }: DirectionsPanelProps) {
+export function DirectionsPanel({ locations, origin, destination, room, nav, onOriginChange, onDestinationChange, onClose, onEnd }: DirectionsPanelProps) {
   const { t, l } = useLanguage()
   const w = t.wayfinding
   const places = locations.filter((x) => NAV_ENTRANCES[x.id])
@@ -42,7 +47,7 @@ export function DirectionsPanel({ locations, origin, destination, nav, onOriginC
       <div className="scrollbar-thin overflow-y-auto overscroll-contain p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <header className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold text-primary">{w.directions}</h2>
-          <IconButton label={w.close} onClick={onClose} tone="plain">
+          <IconButton label={w.hide} onClick={onClose} tone="plain">
             <X className="size-5" />
           </IconButton>
         </header>
@@ -97,6 +102,13 @@ export function DirectionsPanel({ locations, origin, destination, nav, onOriginC
 
         <Summary nav={nav} origin={origin} destinationName={l(destination.name)} />
 
+        {room && (
+          <Notice tone="info" icon={<Info className="mt-0.5 size-4 shrink-0" aria-hidden />}>
+            <strong className="block">{room.name ? l(room.name) : format(w.room, { code: room.code })}</strong>
+            {format(room.floor === 1 ? w.roomGround : w.roomUpstairs, { building: l(destination.name), floor: room.floor })}
+          </Notice>
+        )}
+
         {origin === GPS_ORIGIN && nav.fix && <Calibrate nav={nav} places={places} />}
 
         {origin === GPS_ORIGIN && !nav.calibrated && nav.status !== 'error' && (
@@ -104,6 +116,13 @@ export function DirectionsPanel({ locations, origin, destination, nav, onOriginC
             {w.uncalibrated}
           </Notice>
         )}
+        <button
+          type="button"
+          onClick={onEnd}
+          className="mt-4 h-11 w-full cursor-pointer rounded-full border border-line text-sm font-semibold text-ink transition-colors hover:border-primary hover:text-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+        >
+          {w.close}
+        </button>
       </div>
     </aside>
   )
@@ -213,11 +232,31 @@ function Calibrate({ nav, places }: { nav: NavigationState; places: Location[] }
           <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted" aria-hidden />
         </span>
       </label>
-      {nav.hasOffset && (
+      {nav.calPairs === 1 && <p className="mt-2 text-xs leading-relaxed text-muted">{w.calibrateMore}</p>}
+      {nav.anchorSnippet && <CopyAnchors nav={nav} />}
+      {nav.calPairs > 0 && (
         <button type="button" onClick={nav.resetOffset} className="mt-2 text-xs font-semibold text-secondary underline-offset-2 hover:underline">
           {w.calibrateReset}
         </button>
       )}
+    </div>
+  )
+}
+
+/** Copies the measured anchors so they can be pasted into navGraph.ts for all users. */
+function CopyAnchors({ nav }: { nav: NavigationState }) {
+  const { t } = useLanguage()
+  const [copied, setCopied] = useState(false)
+  return (
+    <div className="mt-2">
+      <button
+        type="button"
+        onClick={() => void navigator.clipboard?.writeText(nav.anchorSnippet ?? '').then(() => setCopied(true))}
+        className="text-xs font-semibold text-secondary underline-offset-2 hover:underline"
+      >
+        {copied ? t.wayfinding.anchorsCopied : format(t.wayfinding.anchorsCopy, { n: nav.anchorCount })}
+      </button>
+      {nav.anchorCount < 3 && <p className="mt-1 text-xs text-muted">{t.wayfinding.anchorsNeed}</p>}
     </div>
   )
 }

@@ -61,6 +61,14 @@ export interface PanoramaAsset {
   northOffset?: number
 }
 
+export interface Room {
+  code: string
+  floor: number
+  /** Set for rooms with a special function; ordinary rooms are shown by code. */
+  name?: LocalizedText
+  images: MediaImage[]
+}
+
 export interface Location {
   id: string
   name: LocalizedText
@@ -81,6 +89,8 @@ export interface Location {
   tourConnections: string[]
   floors?: LocalizedText
   facilities?: LocalizedText[]
+  /** Indoor rooms. Directions lead to the building entrance, then name the floor. */
+  rooms?: Room[]
   featured?: boolean
   /** True when the name/function could not be confirmed from the source map. */
   needsVerification?: boolean

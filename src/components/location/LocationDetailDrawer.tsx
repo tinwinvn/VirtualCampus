@@ -23,8 +23,10 @@ interface LocationDetailDrawerProps {
   /** Navigate to another location from the "connections" list. */
   onSelectLocation?: (location: Location) => void
   /** Show a "Directions" button that starts wayfinding to this location. */
-  onDirections?: (location: Location) => void
+  onDirections?: (location: Location, room?: string) => void
 }
+
+const roomAction = 'inline-flex min-h-11 cursor-pointer items-center rounded-full bg-white px-5 text-sm font-semibold text-primary hover:bg-primary-50'
 
 /**
  * Location detail interface.
@@ -136,6 +138,44 @@ export function LocationDetailDrawer({ location, onClose, showMapLink = false, h
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {location.rooms && (
+            <section>
+              <h3 className="mb-2 text-sm font-semibold text-ink">{t.detail.rooms}</h3>
+              <div className="space-y-3">
+                {[...new Set(location.rooms.map((r) => r.floor))].map((floor) => (
+                  <div key={floor}>
+                    <h4 className="mb-1.5 text-xs font-semibold text-muted">{format(t.detail.floorN, { n: floor })}</h4>
+                    <ImageGallery
+                      layout="strip"
+                      items={(location.rooms ?? [])
+                        .filter((r) => r.floor === floor)
+                        .flatMap((r) => {
+                          const label = r.name ? l(r.name) : r.code
+                          const text = format(t.detail.directionsTo, { name: label })
+                          const action = onDirections ? (
+                            <button type="button" onClick={() => onDirections(location, r.code)} className={roomAction}>
+                              {text}
+                            </button>
+                          ) : (
+                            <Link to={`/map?to=${location.id}&room=${r.code}`} className={roomAction}>
+                              {text}
+                            </Link>
+                          )
+                          return r.images.map((img) => ({
+                            src: photo(img.src, location, { width: 800, height: 600, title: label }),
+                            alt: `${label} – ${name}`,
+                            caption: img.caption ? l(img.caption) : undefined,
+                            label,
+                            action,
+                          }))
+                        })}
+                    />
+                  </div>
+                ))}
+              </div>
             </section>
           )}
 

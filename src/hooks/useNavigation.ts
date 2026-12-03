@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import { GEO_ANCHORS, GEO_CALIBRATED, NAV_EDGES, NAV_ENTRANCES, NAV_NODES } from '@/services/data/navGraph'
 import type { Point } from '@/utils/geometry'
-import { createProjector } from '@/utils/geo'
-import { buildGraph, polylineLength, routeFromPoint, snapToGraph, snapToPolyline } from '@/utils/routing'
+import { applyCal, createProjector, type GeoAnchor, MIN_PAIR_UNITS, type CalPair } from '@/utils/geo'
+import { buildGraph, dist, polylineLength, routeFromPoint, snapToGraph, snapToPolyline } from '@/utils/routing'
 import { useGeolocation, type GeoError, type GeoFix } from './useGeolocation'
 
 /** Origin value meaning "follow my device" (otherwise a location id). */
@@ -22,14 +22,32 @@ const GRAPH = buildGraph(NAV_NODES, NAV_EDGES)
 const PROJECTOR = createProjector(GEO_ANCHORS)
 const FALLBACK_M_PER_UNIT = 0.3
 
-const OFFSET_KEY = 'vc-geo-offset'
-
-function readOffset(): Point | null {
+/**
+ * Hand calibration: pairs of (raw GPS-projected point, real map point), saved
+ * when the user says "I am standing at X". One pair shifts the map to match;
+ * two pairs also fix its scale and rotation (a similarity transform), so a
+ * wrong metres-per-unit guess corrects itself.
+ */
+const CAL_KEY = 'vc-geo-cal'
+const ANCHOR_KEY = 'vc-geo-anchors'
+/** Only fixes this good are worth exporting as permanent anchors. */
+const ANCHOR_MAX_ACCURACY_M = 30
+function readCal(): CalPair[] {
   try {
-    const v = JSON.parse(localStorage.getItem(OFFSET_KEY) ?? 'null') as Point | null
-    return v && Number.isFinite(v.x) && Number.isFinite(v.y) ? v : null
+    const v = JSON.parse(localStorage.getItem(CAL_KEY) ?? '[]') as CalPair[]
+    const ok = (q: Point) => Number.isFinite(q?.x) && Number.isFinite(q?.y)
+    return Array.isArray(v) ? v.filter((c) => ok(c?.p) && ok(c?.t)).slice(-2) : []
   } catch {
-    return null
+    return []
+  }
+}
+
+function readAnchors(): GeoAnchor[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(ANCHOR_KEY) ?? '[]') as GeoAnchor[]
+    return Array.isArray(v) ? v.filter((a) => [a?.lat, a?.lng, a?.x, a?.y].every(Number.isFinite)) : []
+  } catch {
+    return []
   }
 }
 
@@ -54,7 +72,11 @@ export interface NavigationState {
   offPathM: number | null
   calibrated: boolean
   /** True when the user aligned GPS to the map by hand ("I am standing at…"). */
-  hasOffset: boolean
+  /** How many "I am standing at…" points are saved (0–2; two fix the scale). */
+  calPairs: number
+  /** Measured lat/lng ↔ map points, as a paste-ready `GEO_ANCHORS` snippet (null until one is good enough). */
+  anchorSnippet: string | null
+  anchorCount: number
   /** Declare that the device is currently at this location's entrance. */
   calibrateAt: (locationId: string) => void
   resetOffset: () => void
@@ -68,33 +90,59 @@ export interface NavigationState {
 export function useNavigation(origin: string | null, destinationId: string | null): NavigationState {
   const live = origin === GPS_ORIGIN && !!destinationId
   const { fix, error: geoError } = useGeolocation(live)
-  const mpu = PROJECTOR?.metersPerUnit ?? FALLBACK_M_PER_UNIT
+  const baseMpu = PROJECTOR?.metersPerUnit ?? FALLBACK_M_PER_UNIT
 
   const destNode = destinationId ? NAV_ENTRANCES[destinationId] : undefined
   const destPoint = destNode ? (GRAPH.nodes.get(destNode) ?? null) : null
 
-  const [offset, setOffset] = useState<Point | null>(readOffset)
+  const [cal, setCal] = useState<CalPair[]>(readCal)
   const rawPoint = useMemo(() => (fix && PROJECTOR ? PROJECTOR.toMap(fix.lat, fix.lng) : null), [fix])
-  const userPoint = useMemo(() => (rawPoint ? (offset ? { x: rawPoint.x + offset.x, y: rawPoint.y + offset.y } : rawPoint) : null), [rawPoint, offset])
+  const applied = useMemo(() => (rawPoint ? applyCal(cal, rawPoint) : null), [rawPoint, cal])
+  const userPoint = applied?.point ?? null
+  // Calibration can change the real size of a map unit.
+  const mpu = baseMpu / (applied?.scale ?? applyCal(cal, { x: 0, y: 0 }).scale)
 
-  const saveOffset = useCallback((next: Point | null) => {
-    setOffset(next)
+  const saveCal = useCallback((next: CalPair[]) => {
+    setCal(next)
     try {
-      if (next) localStorage.setItem(OFFSET_KEY, JSON.stringify(next))
-      else localStorage.removeItem(OFFSET_KEY)
+      if (next.length) localStorage.setItem(CAL_KEY, JSON.stringify(next))
+      else localStorage.removeItem(CAL_KEY)
     } catch {
-      /* storage unavailable: keep the offset for this session only */
+      /* storage unavailable: keep it for this session only */
     }
   }, [])
+  const [anchors, setAnchors] = useState<GeoAnchor[]>(readAnchors)
   const calibrateAt = useCallback(
     (locationId: string) => {
       const node = NAV_ENTRANCES[locationId]
-      const target = node ? GRAPH.nodes.get(node) : undefined
-      if (target && rawPoint) saveOffset({ x: target.x - rawPoint.x, y: target.y - rawPoint.y })
+      const t = node ? GRAPH.nodes.get(node) : undefined
+      if (!t || !rawPoint) return
+      // Same spot as a saved pair → replace it; otherwise keep the two newest.
+      const others = cal.filter((c) => dist(c.p, rawPoint) >= MIN_PAIR_UNITS)
+      saveCal([...others, { p: rawPoint, t }].slice(-2))
+      if (fix && fix.accuracy <= ANCHOR_MAX_ACCURACY_M) {
+        const next = [...anchors.filter((a) => a.x !== t.x || a.y !== t.y), { lat: fix.lat, lng: fix.lng, x: t.x, y: t.y }].slice(-8)
+        setAnchors(next)
+        try {
+          localStorage.setItem(ANCHOR_KEY, JSON.stringify(next))
+        } catch {
+          /* session only */
+        }
+      }
     },
-    [rawPoint, saveOffset],
+    [cal, rawPoint, fix, anchors, saveCal],
   )
-  const resetOffset = useCallback(() => saveOffset(null), [saveOffset])
+  const resetOffset = useCallback(() => saveCal([]), [saveCal])
+
+  const anchorSnippet = anchors.length
+    ? [
+        'export const GEO_ANCHORS: readonly GeoAnchor[] = [',
+        ...anchors.map((a) => `  { lat: ${a.lat.toFixed(6)}, lng: ${a.lng.toFixed(6)}, x: ${Math.round(a.x)}, y: ${Math.round(a.y)} },`),
+        ']',
+        '// then set GEO_CALIBRATED = true (needs 3+ anchors, not in a straight line)',
+      ].join('\n')
+    : null
+
   const offPathM = useMemo(() => {
     if (!userPoint) return null
     const snap = snapToGraph(GRAPH, userPoint)
@@ -157,8 +205,10 @@ export function useNavigation(origin: string | null, destinationId: string | nul
     fix,
     offPathM,
     geoError: geoError ?? (live && !PROJECTOR ? 'unavailable' : null),
-    calibrated: GEO_CALIBRATED || !!offset,
-    hasOffset: !!offset,
+    calibrated: GEO_CALIBRATED || cal.length > 0,
+    calPairs: cal.length,
+    anchorSnippet,
+    anchorCount: anchors.length,
     calibrateAt,
     resetOffset,
   }

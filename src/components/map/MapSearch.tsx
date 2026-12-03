@@ -6,11 +6,11 @@ import { useLanguage } from '@/hooks/useLanguage'
 import { CATEGORY_BY_ID } from '@/services/data/categories'
 import type { Location } from '@/types/location'
 import { cn } from '@/utils/cn'
-import { matchesQuery } from '@/utils/search'
+import { findRoom, matchesQuery } from '@/utils/search'
 
 interface MapSearchProps {
   locations: Location[]
-  onPick: (location: Location) => void
+  onPick: (location: Location, room?: string) => void
   className?: string
 }
 
@@ -25,7 +25,7 @@ export function MapSearch({ locations, onPick, className }: MapSearchProps) {
   const results = useMemo(() => (query.trim() ? locations.filter((loc) => matchesQuery(loc, query, l)).slice(0, 8) : []), [query, locations, l])
 
   const pick = (loc: Location) => {
-    onPick(loc)
+    onPick(loc, findRoom(loc, query)?.code)
     setQuery('')
     setOpen(false)
   }
@@ -110,7 +110,7 @@ export function MapSearch({ locations, onPick, className }: MapSearchProps) {
                 <CategoryIcon category={loc.category} className="size-4" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-ink">{l(loc.name)}</span>
+                <span className="block truncate text-sm font-semibold text-ink">{[findRoom(loc, query)?.code, l(loc.name)].filter(Boolean).join(' · ')}</span>
                 <span className="block truncate text-xs text-muted">{l(CATEGORY_BY_ID[loc.category].name)}</span>
               </span>
               <MediaBadge panorama={!!loc.panoramaAsset} />

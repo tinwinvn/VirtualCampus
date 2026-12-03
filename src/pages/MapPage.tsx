@@ -1,4 +1,4 @@
-import { Hand } from 'lucide-react'
+import { Hand, Navigation, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { cn } from '@/utils/cn'
 import { useSearchParams } from 'react-router'
@@ -9,14 +9,16 @@ import { MapSearch } from '@/components/map/MapSearch'
 import { DirectionsPanel } from '@/components/navigation/DirectionsPanel'
 import { RouteOverlay } from '@/components/navigation/RouteOverlay'
 import { EmptyState, Spinner } from '@/components/ui/Feedback'
+import { IconButton } from '@/components/ui/IconButton'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useLanguage } from '@/hooks/useLanguage'
+import { format } from '@/i18n'
 import { useCampus } from '@/hooks/useLocations'
 import { GPS_ORIGIN, useNavigation } from '@/hooks/useNavigation'
 import type { CategoryId, Location } from '@/types/location'
 
 export default function MapPage() {
-  const { t } = useLanguage()
+  const { t, l } = useLanguage()
   const { data, isLoading, isError, refetch } = useCampus()
   const [params, setParams] = useSearchParams()
   const [focusToken, setFocusToken] = useState(() => (params.get('loc') ? 1 : 0))
@@ -31,12 +33,16 @@ export default function MapPage() {
   const toParam = params.get('to')
   const fromParam = params.get('from')
   const destination = toParam ? (data?.byId.get(toParam) ?? null) : null
+  const room = destination?.rooms?.find((r) => r.code === params.get('room')) ?? null
   const origin = fromParam === GPS_ORIGIN || (fromParam && data?.byId.has(fromParam)) ? fromParam : null
   const navigating = !!destination
+  // Closing the panel only hides it: the route stays on the map until directions are ended.
+  const [panelOpen, setPanelOpen] = useState(true)
+  const panelShown = navigating && panelOpen
   const nav = useNavigation(origin, destination?.id ?? null)
 
   const updateParams = useCallback(
-    (next: { loc?: string | null; cat?: string | null; to?: string | null; from?: string | null }) => {
+    (next: { loc?: string | null; cat?: string | null; to?: string | null; from?: string | null; room?: string | null }) => {
       setParams(
         (prev) => {
           const p = new URLSearchParams(prev)
@@ -54,20 +60,26 @@ export default function MapPage() {
   )
 
   const select = useCallback(
-    (loc: Location) => (navigating ? updateParams({ to: loc.id }) : updateParams({ loc: loc.id })),
-    [navigating, updateParams],
+    (loc: Location, cat?: null) => updateParams(panelShown ? { to: loc.id, room: null, cat } : { loc: loc.id, cat }),
+    [panelShown, updateParams],
   )
-  const startDirections = useCallback((loc: Location) => updateParams({ to: loc.id, loc: null }), [updateParams])
-  const endDirections = useCallback(() => updateParams({ to: null, from: null }), [updateParams])
+  const startDirections = useCallback(
+    (loc: Location, roomCode?: string, cat?: null) => {
+      setPanelOpen(true)
+      updateParams({ to: loc.id, loc: null, room: roomCode ?? null, cat })
+    },
+    [updateParams, setPanelOpen],
+  )
+  const endDirections = useCallback(() => updateParams({ to: null, from: null, room: null }), [updateParams])
 
   useEffect(() => {
-    if (!navigating) return
+    if (!panelShown) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') endDirections()
+      if (e.key === 'Escape') setPanelOpen(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [navigating, endDirections])
+  }, [panelShown])
   const close = useCallback(() => updateParams({ loc: null }), [updateParams])
 
   const counts = useMemo(() => {
@@ -99,16 +111,18 @@ export default function MapPage() {
       <CampusMap locations={data.locations} selectedId={selectedId} onSelect={select} isActive={isActive} focusToken={focusToken}
         overlay={navigating ? <RouteOverlay nav={nav} /> : undefined}
         followPoint={navigating ? (nav.userPoint ?? nav.originPoint) : null}
-        controlsClassName={selected || navigating ? 'md:right-[432px]!' : undefined}
+        controlsClassName={selected || panelShown ? 'md:right-[432px]!' : undefined}
       />
 
       {/* Search + filters */}
-      <div className={cn('pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-2 p-3 md:p-4', (selected || navigating) && 'md:pr-[432px]')}>
+      <div className={cn('pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-2 p-3 md:p-4', (selected || panelShown) && 'md:pr-[432px]')}>
         <MapSearch
           locations={data.locations}
-          onPick={(loc) => {
-            if (category && loc.category !== category) updateParams({ cat: null })
-            select(loc)
+          onPick={(loc, roomCode) => {
+            const cat = category && loc.category !== category ? null : undefined
+            // A searched room goes straight to directions.
+            if (roomCode) startDirections(loc, roomCode, cat)
+            else select(loc, cat)
             setFocusToken((n) => n + 1)
           }}
           className="pointer-events-auto w-full max-w-md"
@@ -141,19 +155,45 @@ export default function MapPage() {
         </p>
       </div>
 
-      {destination && (
+      {destination && !panelOpen && (
+        <div className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex max-w-[calc(100%-6rem)] -translate-x-1/2 items-center gap-1 rounded-full bg-white p-1.5 pl-2 shadow-float md:bottom-6">
+          <button
+            type="button"
+            onClick={() => setPanelOpen(true)}
+            className="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-full px-3 text-left transition-colors hover:bg-primary-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+            aria-label={t.wayfinding.reopen}
+          >
+            <Navigation className="size-5 shrink-0 text-secondary" aria-hidden />
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold text-primary">{[room?.code, l(destination.name)].filter(Boolean).join(' · ')}</span>
+              {nav.route && (
+                <span className="block text-xs text-muted tabular-nums">
+                  {format(t.wayfinding.meters, { n: nav.remainingM })} · {format(t.wayfinding.minutes, { n: nav.etaMin })}
+                </span>
+              )}
+            </span>
+          </button>
+          <IconButton label={t.wayfinding.close} tone="plain" onClick={endDirections}>
+            <X className="size-5" />
+          </IconButton>
+        </div>
+      )}
+
+      {destination && panelOpen && (
         <DirectionsPanel
           locations={data.locations}
           origin={origin}
           destination={destination}
+          room={room}
           nav={nav}
           onOriginChange={(next) => updateParams({ from: next })}
-          onDestinationChange={(id) => updateParams({ to: id })}
-          onClose={endDirections}
+          onDestinationChange={(id) => updateParams({ to: id, room: null })}
+          onClose={() => setPanelOpen(false)}
+          onEnd={endDirections}
         />
       )}
 
-      {selected && !navigating && (
+      {selected && !panelShown && (
         <>
           <div className="fixed inset-0 z-30 animate-fade-in bg-slate-950/30 md:hidden" onClick={close} aria-hidden />
           <LocationDetailDrawer location={selected} onClose={close} onSelectLocation={select} onDirections={startDirections} />
