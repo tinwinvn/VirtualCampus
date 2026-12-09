@@ -4,7 +4,7 @@ A responsive, bilingual (VI / EN) online campus tour built with **React 19 + Typ
 
 - **Home**: hero, how the tour works, featured locations, campus overview, facilities by category, gallery
 - **Virtual Tour** (`/tour/:id`): 360° viewer (Photo Sphere Viewer) with navigation hotspots, a photo viewer for non-360° locations, location list, info panel, mini map, fullscreen
-- **Campus Map** (`/map?loc=&cat=`): SVG site plan traced from `map-overview.jpg`, with pan, zoom, pinch, keyboard control, search, category filter and a detail drawer (bottom sheet on mobile)
+- **Campus Map** (`/map?loc=&cat=`): SVG site plan traced from `map-overview-new.jpg`, with pan, zoom, pinch, keyboard control, search, category filter and a detail drawer (bottom sheet on mobile)
 - **About** (`/about`): introduction, campus overview, facilities, gallery, contact
 
 ```bash
@@ -72,7 +72,6 @@ panoramaAsset: { src: '/media/khu-a/pano.jpg', northOffset: 0 },  // or null if 
 
 ### Items to verify
 
-- `nha-thi-dau`: the name and function of the arched building east of the football field are not legible on the source map, so it is flagged `needsVerification`.
 - Contact phone and email on the About page show "Đang cập nhật".
 - The sample introduction paragraph in `i18n/*.ts` (`about.introBody`).
 # VirtualCampus

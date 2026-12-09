@@ -30,7 +30,7 @@ export interface Category {
 
 /**
  * Geometry on the campus map. Coordinates are in the SVG user space of
- * `MAP_VIEWBOX` (traced from map-overview.jpg, 1 unit ≈ 1 source pixel).
+ * `MAP_VIEWBOX` (traced from map-overview-new.jpg).
  */
 export type MapShape =
   | { kind: 'rect'; x: number; y: number; w: number; h: number; r?: number }

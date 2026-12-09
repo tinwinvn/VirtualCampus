@@ -1,10 +1,10 @@
 /**
  * Static (non-interactive) layers of the campus site plan, traced from
- * map-overview.jpg. Units match Location.mapShape coordinates.
+ * map-overview-new.jpg. Units match Location.mapShape coordinates.
  */
 import type { LocalizedText } from '@/types/location'
 
-export const MAP_VIEWBOX = { x: 18, y: 215, width: 950, height: 1030 } as const
+export const MAP_VIEWBOX = { x: 18, y: 215, width: 950, height: 805 } as const
 
 export interface StreetLabel {
   x: number
@@ -15,34 +15,38 @@ export interface StreetLabel {
 
 export const MAP_LAYOUT = {
   /** Campus ground (inside the walls). */
-  campus: { x: 18, y: 385, w: 950, h: 780 },
+  campus: { x: 18, y: 336, w: 950, h: 647 },
   /** Neighbouring plots north of campus. */
   outside: [
-    { x: 18, y: 265, w: 514, h: 120 },
-    { x: 582, y: 265, w: 194, h: 120 },
-    { x: 826, y: 265, w: 142, h: 120 },
+    { x: 18, y: 252, w: 536, h: 84 },
+    { x: 589, y: 252, w: 101, h: 84 },
+    { x: 726, y: 252, w: 242, h: 84 },
   ],
   /** Streets & lanes (dark navy). */
   roads: [
-    { x: 18, y: 215, w: 950, h: 50 },
-    { x: 532, y: 265, w: 50, h: 120 },
-    { x: 776, y: 265, w: 50, h: 120 },
-    { x: 18, y: 1205, w: 950, h: 40 },
+    { x: 18, y: 215, w: 950, h: 37 },
+    { x: 554, y: 252, w: 35, h: 84 },
+    { x: 690, y: 252, w: 36, h: 84 },
+    { x: 18, y: 983, w: 950, h: 37 },
   ],
   /** Pavement along the southern frontage. */
-  pavement: { x: 18, y: 1165, w: 950, h: 40 },
+  pavement: { x: 18, y: 953, w: 950, h: 30 },
   /** Walkway from Building A to the flagpole. */
-  walkways: [{ x: 228, y: 927, w: 112, h: 38 }],
-  /** Unlabelled plot east of the football field (shown neutral, not clickable). */
-  unlabelled: [{ x: 543, y: 471, w: 55, h: 112 }],
+  walkways: [{ x: 204, y: 787, w: 64, h: 31 }],
   streetLabels: [
-    { x: 557, y: 247, text: { vi: 'Đ. AN THƯỢNG 16', en: 'AN THUONG 16 ST.' }, anchor: 'middle' },
-    { x: 801, y: 247, text: { vi: 'K53 TÔN THẤT THIỆP', en: 'K53 TON THAT THIEP' }, anchor: 'middle' },
-    { x: 493, y: 1231, text: { vi: '71 NGŨ HÀNH SƠN', en: '71 NGU HANH SON ST.' }, anchor: 'middle' },
+    { x: 567, y: 233, text: { vi: 'Đ. AN THƯỢNG 16', en: 'AN THUONG 16 ST.' }, anchor: 'middle' },
+    { x: 708, y: 233, text: { vi: 'K53 TÔN THẤT THIỆP', en: 'K53 TON THAT THIEP' }, anchor: 'middle' },
+    { x: 459, y: 1001, text: { vi: '71 NGŨ HÀNH SƠN', en: '71 NGU HANH SON ST.' }, anchor: 'middle' },
   ] satisfies StreetLabel[],
-  /** Motorbike route: in from An Thuong 16 → parking (blue), out via K53 (green). */
+  /** Motorbike routes: in from the Building G gate (orange), out via the two north exits (green). */
   routes: {
-    entry: 'M557 300 L557 420 L766 420 L766 535 L800 535',
-    exit: 'M801 418 L801 300',
+    entry: [
+      'M807 983 L807 754 L873 754 L873 557',
+      'M807 840 L771 840',
+    ],
+    exit: [
+      'M846 500 L708 500 L708 341',
+      'M708 367 L572 367 L572 341',
+    ],
   },
 } as const

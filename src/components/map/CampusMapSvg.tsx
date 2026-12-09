@@ -47,8 +47,8 @@ export const CampusMapSvg = memo(function CampusMapSvg({
           <rect width="12" height="12" fill="#3f8f4f" />
           <path d="M0 12 L12 0" stroke="#4fa35f" strokeWidth="2" />
         </pattern>
-        <marker id="arrow-blue" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="#2563EB" />
+        <marker id="arrow-orange" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#EA580C" />
         </marker>
         <marker id="arrow-green" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" fill="#16A34A" />
@@ -67,25 +67,26 @@ export const CampusMapSvg = memo(function CampusMapSvg({
       {L.roads.map((r, i) => (
         <rect key={i} {...rectProps(r)} fill="var(--color-map-road)" />
       ))}
-      <line x1={L.roads[3].x} x2={L.roads[3].x + L.roads[3].w} y1={1225} y2={1225} stroke="#eab308" strokeWidth="2" strokeDasharray="18 12" opacity="0.8" />
+      <line x1={L.roads[3].x} x2={L.roads[3].x + L.roads[3].w} y1={1001} y2={1001} stroke="#eab308" strokeWidth="2" strokeDasharray="18 12" opacity="0.8" />
       {L.walkways.map((r, i) => (
         <rect key={i} {...rectProps(r)} fill="#ffffff" stroke="#cbd5e1" />
-      ))}
-      {L.unlabelled.map((r, i) => (
-        <rect key={i} {...rectProps(r)} rx={3} fill="#f5ecd7" stroke="#e7d9b5" />
       ))}
 
       {showStreetLabels &&
         L.streetLabels.map((s, i) => (
-          <text key={i} x={s.x} y={s.y} textAnchor={s.anchor} dominantBaseline="middle" fill="#ffffff" fontSize="17" fontWeight="700" letterSpacing="1" style={{ pointerEvents: 'none' }}>
+          <text key={i} x={s.x} y={s.y} textAnchor={s.anchor} dominantBaseline="middle" fill="#ffffff" fontSize="12" fontWeight="700" style={{ pointerEvents: 'none' }}>
             {l(s.text)}
           </text>
         ))}
 
       {showRoutes && (
-        <g fill="none" strokeWidth="4" strokeLinejoin="round" style={{ pointerEvents: 'none' }}>
-          <path d={L.routes.entry} stroke="#2563EB" markerEnd="url(#arrow-blue)" />
-          <path d={L.routes.exit} stroke="#16A34A" markerEnd="url(#arrow-green)" />
+        <g fill="none" strokeWidth="3" strokeDasharray="8 5" strokeLinejoin="round" style={{ pointerEvents: 'none' }}>
+          {L.routes.entry.map((d) => (
+            <path key={d} d={d} stroke="#EA580C" markerEnd="url(#arrow-orange)" />
+          ))}
+          {L.routes.exit.map((d) => (
+            <path key={d} d={d} stroke="#16A34A" markerEnd="url(#arrow-green)" />
+          ))}
         </g>
       )}
 
@@ -210,7 +211,8 @@ function MapPoint(props: ShapeProps) {
   const { x, y } = location.mapShape
   const color = CATEGORY_BY_ID[location.category].color
   const Icon = CATEGORY_ICONS[location.category]
-  const onRoad = y < 385 || y > 1165
+  const north = y < MAP_LAYOUT.campus.y
+  const onRoad = north || y > MAP_LAYOUT.pavement.y
   return (
     <g {...interactiveProps(props)}>
       <title>{fullName}</title>
@@ -225,7 +227,7 @@ function MapPoint(props: ShapeProps) {
         <g style={{ pointerEvents: 'none' }}>
           <text
             x={x}
-            y={y + (onRoad && y < 385 ? -30 : 34)}
+            y={y + (north ? -30 : 34)}
             textAnchor="middle"
             dominantBaseline="central"
             fontSize={13}

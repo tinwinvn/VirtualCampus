@@ -141,7 +141,7 @@ export default function MapPage() {
         <div className="glass rounded-2xl p-3 text-xs shadow-soft">
           <p className="mb-1.5 font-semibold text-ink">{t.map.legend}</p>
           <p className="flex items-center gap-2 text-ink">
-            <span className="h-1 w-6 rounded bg-secondary" aria-hidden />
+            <span className="h-1 w-6 rounded bg-orange-600" aria-hidden />
             {t.map.motorbikeIn}
           </p>
           <p className="mt-1 flex items-center gap-2 text-ink">

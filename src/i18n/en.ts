@@ -149,7 +149,7 @@ export const en: Dictionary = {
     ],
     overviewTitle: 'Campus overview',
     overviewBody:
-      'The campus is arranged around a central courtyard: Buildings A and C on the west; Building E and the sports grounds to the north; the Library, Rectorate, Buildings H, F and G on the east. The main entrance is on Ngu Hanh Son Street; motorbikes enter via An Thuong 16 St. and leave via K53 Ton That Thiep.',
+      'The campus is arranged around a central courtyard: Buildings A and C on the west; Building E and the sports grounds to the north; the Library, Rectorate, Buildings H, F and G on the east. The main entrance is on Ngu Hanh Son Street; motorbikes enter through the Building G gate and leave via An Thuong 16 St. or K53 Ton That Thiep.',
     facilitiesTitle: 'Campus facilities',
     galleryTitle: 'Photo gallery',
     contactTitle: 'Contact',

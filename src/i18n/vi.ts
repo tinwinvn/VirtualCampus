@@ -148,7 +148,7 @@ export const vi = {
     ],
     overviewTitle: 'Tổng quan khuôn viên',
     overviewBody:
-      'Khuôn viên được tổ chức quanh sân trường trung tâm: dãy Khu A và Khu C ở phía tây; Khu E và khu thể thao ở phía bắc; Thư viện, Khu Hiệu bộ, Khu H, Khu F và Khu G ở phía đông. Lối vào chính từ đường Ngũ Hành Sơn; xe máy ra vào qua Đ. An Thượng 16 và K53 Tôn Thất Thiệp.',
+      'Khuôn viên được tổ chức quanh sân trường trung tâm: dãy Khu A và Khu C ở phía tây; Khu E và khu thể thao ở phía bắc; Thư viện, Khu Hiệu bộ, Khu H, Khu F và Khu G ở phía đông. Lối vào chính từ đường Ngũ Hành Sơn; xe máy vào qua Cổng Khu G và ra qua Đ. An Thượng 16 hoặc K53 Tôn Thất Thiệp.',
     facilitiesTitle: 'Cơ sở vật chất',
     galleryTitle: 'Thư viện ảnh',
     contactTitle: 'Liên hệ',
