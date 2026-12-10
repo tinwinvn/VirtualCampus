@@ -211,6 +211,7 @@ export const vi = {
     calibrateReset: 'Bỏ căn chỉnh',
     uncalibrated: 'Bản đồ chưa được hiệu chuẩn GPS nên vị trí của bạn có thể bị lệch.',
     accuracy: 'Sai số GPS khoảng {n} m',
+    lowAccuracy: 'GPS kém chính xác (sai số khoảng {n} m), vị trí có thể lệch. Ra nơi thoáng sẽ chính xác hơn, hoặc dùng “Tôi đang đứng ở…” bên dưới.',
     youAreHere: 'Vị trí của bạn',
     start: 'Điểm xuất phát',
     destination: 'Điểm đến',

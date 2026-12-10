@@ -48,10 +48,10 @@ export const CampusMapSvg = memo(function CampusMapSvg({
           <path d="M0 12 L12 0" stroke="#4fa35f" strokeWidth="2" />
         </pattern>
         <marker id="arrow-orange" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="#EA580C" />
+          <path d="M0 0 L10 5 L0 10 z" fill="#F16422" />
         </marker>
         <marker id="arrow-green" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="#16A34A" />
+          <path d="M0 0 L10 5 L0 10 z" fill="#008D46" />
         </marker>
         <filter id="map-shadow" x="-10%" y="-10%" width="120%" height="130%">
           <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#0f172a" floodOpacity="0.18" />
@@ -82,10 +82,10 @@ export const CampusMapSvg = memo(function CampusMapSvg({
       {showRoutes && (
         <g fill="none" strokeWidth="3" strokeDasharray="8 5" strokeLinejoin="round" style={{ pointerEvents: 'none' }}>
           {L.routes.entry.map((d) => (
-            <path key={d} d={d} stroke="#EA580C" markerEnd="url(#arrow-orange)" />
+            <path key={d} d={d} stroke="#F16422" markerEnd="url(#arrow-orange)" />
           ))}
           {L.routes.exit.map((d) => (
-            <path key={d} d={d} stroke="#16A34A" markerEnd="url(#arrow-green)" />
+            <path key={d} d={d} stroke="#008D46" markerEnd="url(#arrow-green)" />
           ))}
         </g>
       )}
@@ -216,10 +216,10 @@ function MapPoint(props: ShapeProps) {
   return (
     <g {...interactiveProps(props)}>
       <title>{fullName}</title>
-      {selected && <circle cx={x} cy={y} r={22} fill="#2563EB" className="map-pulse" />}
+      {selected && <circle cx={x} cy={y} r={22} fill="#005FA6" className="map-pulse" />}
       {/* Generous invisible hit area (≥ 44 px at overview zoom) */}
       <circle cx={x} cy={y} r={26} fill="transparent" />
-      <g className="map-shape__body" fill={selected ? '#2563EB' : color} stroke="#ffffff" strokeWidth="3" filter="url(#map-shadow)">
+      <g className="map-shape__body" fill={selected ? '#005FA6' : color} stroke="#ffffff" strokeWidth="3" filter="url(#map-shadow)">
         <circle cx={x} cy={y} r={17} />
       </g>
       <Icon x={x - 9} y={y - 9} width={18} height={18} color="#ffffff" strokeWidth={2.4} aria-hidden />
@@ -233,7 +233,7 @@ function MapPoint(props: ShapeProps) {
             fontSize={13}
             fontWeight={700}
             fill={onRoad ? '#ffffff' : '#0f172a'}
-            stroke={onRoad ? '#17365D' : '#ffffff'}
+            stroke={onRoad ? '#17488B' : '#ffffff'}
             strokeWidth={4}
             style={{ paintOrder: 'stroke' }}
           >

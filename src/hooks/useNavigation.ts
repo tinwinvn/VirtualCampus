@@ -14,8 +14,10 @@ const OFF_ROUTE_M = 25
 const ARRIVE_M = 10
 /** Further than this from every path → the user is not on campus. */
 const OUTSIDE_M = 60
-/** Fixes less accurate than this (typical indoors) are not trusted for routing. */
-const WEAK_ACCURACY_M = 80
+/** Fixes less accurate than this (typical indoors) still route, but with a warning. */
+const WEAK_ACCURACY_M = 50
+/** Fixes less accurate than this cover most of the campus: too vague to route from. */
+const UNUSABLE_ACCURACY_M = 150
 const WALK_SPEED_MPS = 1.3
 
 const GRAPH = buildGraph(NAV_NODES, NAV_EDGES)
@@ -28,7 +30,8 @@ const FALLBACK_M_PER_UNIT = 0.3
  * two pairs also fix its scale and rotation (a similarity transform), so a
  * wrong metres-per-unit guess corrects itself.
  */
-const CAL_KEY = 'vc-geo-cal'
+// v2: pairs saved under the old north-up placeholder projection no longer apply.
+const CAL_KEY = 'vc-geo-cal-v2'
 const ANCHOR_KEY = 'vc-geo-anchors'
 /** Only fixes this good are worth exporting as permanent anchors. */
 const ANCHOR_MAX_ACCURACY_M = 30
@@ -70,6 +73,8 @@ export interface NavigationState {
   /** Raw device fix and how far it lands from the nearest path, for diagnostics. */
   fix: GeoFix | null
   offPathM: number | null
+  /** The live fix is usable but imprecise (typical indoors): route shown with a warning. */
+  lowAccuracy: boolean
   calibrated: boolean
   /** True when the user aligned GPS to the map by hand ("I am standing at…"). */
   /** How many "I am standing at…" points are saved (0–2; two fix the scale). */
@@ -148,7 +153,8 @@ export function useNavigation(origin: string | null, destinationId: string | nul
     const snap = snapToGraph(GRAPH, userPoint)
     return snap ? Math.round(snap.distance * mpu) : null
   }, [userPoint, mpu])
-  const weak = !!fix && fix.accuracy > WEAK_ACCURACY_M
+  const lowAccuracy = !!fix && fix.accuracy > WEAK_ACCURACY_M
+  const weak = !!fix && fix.accuracy > UNUSABLE_ACCURACY_M
   // Allow for the fix's own error before declaring the user off campus.
   const outside = !weak && offPathM !== null && offPathM > OUTSIDE_M + (fix?.accuracy ?? 0)
 
@@ -204,6 +210,7 @@ export function useNavigation(origin: string | null, destinationId: string | nul
     destPoint,
     fix,
     offPathM,
+    lowAccuracy: live && lowAccuracy,
     geoError: geoError ?? (live && !PROJECTOR ? 'unavailable' : null),
     calibrated: GEO_CALIBRATED || cal.length > 0,
     calPairs: cal.length,

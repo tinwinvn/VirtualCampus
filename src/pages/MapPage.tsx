@@ -14,6 +14,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useLanguage } from '@/hooks/useLanguage'
 import { format } from '@/i18n'
 import { useCampus } from '@/hooks/useLocations'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { GPS_ORIGIN, useNavigation } from '@/hooks/useNavigation'
 import type { CategoryId, Location } from '@/types/location'
 
@@ -34,7 +35,10 @@ export default function MapPage() {
   const fromParam = params.get('from')
   const destination = toParam ? (data?.byId.get(toParam) ?? null) : null
   const room = destination?.rooms?.find((r) => r.code === params.get('room')) ?? null
-  const origin = fromParam === GPS_ORIGIN || (fromParam && data?.byId.has(fromParam)) ? fromParam : null
+  // On phones the visitor is usually on campus, so start from GPS without asking;
+  // desktop visitors are previewing and pick a start themselves.
+  const isPhone = useMediaQuery('(pointer: coarse)')
+  const origin = fromParam === GPS_ORIGIN || (fromParam && data?.byId.has(fromParam)) ? fromParam : isPhone ? GPS_ORIGIN : null
   const navigating = !!destination
   // Closing the panel only hides it: the route stays on the map until directions are ended.
   const [panelOpen, setPanelOpen] = useState(true)
@@ -141,11 +145,11 @@ export default function MapPage() {
         <div className="glass rounded-2xl p-3 text-xs shadow-soft">
           <p className="mb-1.5 font-semibold text-ink">{t.map.legend}</p>
           <p className="flex items-center gap-2 text-ink">
-            <span className="h-1 w-6 rounded bg-orange-600" aria-hidden />
+            <span className="h-1 w-6 rounded bg-accent" aria-hidden />
             {t.map.motorbikeIn}
           </p>
           <p className="mt-1 flex items-center gap-2 text-ink">
-            <span className="h-1 w-6 rounded bg-green-600" aria-hidden />
+            <span className="h-1 w-6 rounded bg-brand-green" aria-hidden />
             {t.map.motorbikeOut}
           </p>
         </div>

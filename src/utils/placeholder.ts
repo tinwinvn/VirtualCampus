@@ -73,7 +73,7 @@ export function placeholderPhoto({
   title,
   badge,
   note,
-  accent = '#17365D',
+  accent = '#17488B',
   width = 1600,
   height = 1000,
   minimal = false,
@@ -175,7 +175,7 @@ export function placeholderPanorama({
   title,
   badge,
   note,
-  accent = '#17365D',
+  accent = '#17488B',
   compass,
   northOffset = 0,
 }: PanoramaPlaceholderOptions): string {

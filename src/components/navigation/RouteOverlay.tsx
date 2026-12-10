@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import type { NavigationState } from '@/hooks/useNavigation'
 
-const ROUTE_COLOR = '#EA580C'
+const ROUTE_COLOR = '#F16422'
 
 /** Route, endpoints and the user's live position, drawn inside the map transform. */
 export const RouteOverlay = memo(function RouteOverlay({ nav }: { nav: NavigationState }) {
@@ -28,7 +28,7 @@ export const RouteOverlay = memo(function RouteOverlay({ nav }: { nav: Navigatio
       {originPoint && (
         <g>
           <circle cx={originPoint.x} cy={originPoint.y} r={11} fill="#ffffff" />
-          <circle cx={originPoint.x} cy={originPoint.y} r={6.5} fill="#16A34A" />
+          <circle cx={originPoint.x} cy={originPoint.y} r={6.5} fill="#008D46" />
         </g>
       )}
 
@@ -36,7 +36,7 @@ export const RouteOverlay = memo(function RouteOverlay({ nav }: { nav: Navigatio
         <g transform={`translate(${destPoint.x} ${destPoint.y})`}>
           <path
             d="M0 0 C-4 -9 -15 -17 -15 -29 A15 15 0 1 1 15 -29 C15 -17 4 -9 0 0 Z"
-            fill="#17365D"
+            fill="#17488B"
             stroke="#ffffff"
             strokeWidth={3}
             strokeLinejoin="round"
@@ -47,10 +47,10 @@ export const RouteOverlay = memo(function RouteOverlay({ nav }: { nav: Navigatio
 
       {userPoint && (
         <g>
-          {accuracyUnits > 8 && <circle cx={userPoint.x} cy={userPoint.y} r={Math.min(accuracyUnits, 120)} fill="#2563EB" fillOpacity={0.14} stroke="#2563EB" strokeOpacity={0.35} strokeWidth={1.5} />}
-          <circle cx={userPoint.x} cy={userPoint.y} r={14} fill="#2563EB" className="map-pulse" />
+          {accuracyUnits > 8 && <circle cx={userPoint.x} cy={userPoint.y} r={Math.min(accuracyUnits, 120)} fill="#005FA6" fillOpacity={0.14} stroke="#005FA6" strokeOpacity={0.35} strokeWidth={1.5} />}
+          <circle cx={userPoint.x} cy={userPoint.y} r={14} fill="#005FA6" className="map-pulse" />
           <circle cx={userPoint.x} cy={userPoint.y} r={11} fill="#ffffff" />
-          <circle cx={userPoint.x} cy={userPoint.y} r={7.5} fill="#2563EB" />
+          <circle cx={userPoint.x} cy={userPoint.y} r={7.5} fill="#005FA6" />
         </g>
       )}
     </g>

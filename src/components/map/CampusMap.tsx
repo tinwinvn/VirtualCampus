@@ -54,7 +54,7 @@ export function CampusMap({ locations, selectedId, onSelect, isActive, focusToke
   }
 
   return (
-    <div className={cn('relative size-full overflow-hidden bg-[#dde5ee]', className)}>
+    <div className={cn('relative size-full overflow-hidden bg-primary-100', className)}>
       <svg
         ref={svgRef}
         viewBox={VB}

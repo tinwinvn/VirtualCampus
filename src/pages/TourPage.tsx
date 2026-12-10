@@ -209,7 +209,7 @@ export default function TourPage() {
                 currentId={location.id}
                 onSelect={(loc) => goTo(loc.id)}
                 label={t.tour.miniMap}
-                className="aspect-[950/1030] w-full bg-[#dde5ee]"
+                className="aspect-[950/1030] w-full bg-primary-100"
               />
             </div>
           ) : (

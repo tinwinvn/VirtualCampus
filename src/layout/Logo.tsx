@@ -1,20 +1,17 @@
 import { Link } from 'react-router'
+import logoMark from '@/assets/logo-due-mark.png'
 import { useLanguage } from '@/hooks/useLanguage'
 import { cn } from '@/utils/cn'
 
 /**
- * University logo lock-up.
- * Replace the inline mark with the official logo file (e.g. src/assets/logo-due.svg) when available.
+ * University logo lock-up: the official DUE shield + the university name.
+ * `logo-due-mark.png` is the shield cropped from Logo_due.png and scaled for the web.
  */
 export function Logo({ onDark = false, compact = false }: { onDark?: boolean; compact?: boolean }) {
   const { t } = useLanguage()
   return (
     <Link to="/" className="flex shrink-0 items-center gap-2.5 rounded-lg" aria-label={`${t.meta.universityName} – ${t.nav.home}`}>
-      <svg viewBox="0 0 64 64" className={cn('shrink-0', compact ? 'size-9' : 'size-10')} aria-hidden>
-        <rect width="64" height="64" rx="14" fill={onDark ? '#ffffff' : '#17365D'} />
-        <path d="M14 42V22l18-8 18 8v20" fill="none" stroke={onDark ? '#17365D' : '#ffffff'} strokeWidth="4" strokeLinejoin="round" />
-        <path d="M24 46V32h16v14" fill="none" stroke="#2563EB" strokeWidth="4" strokeLinejoin="round" />
-      </svg>
+      <img src={logoMark} alt="" width={150} height={200} className={cn('w-auto shrink-0', compact ? 'h-10' : 'h-12')} />
       <span className={cn('flex flex-col leading-tight', compact && 'max-sm:hidden')}>
         <span className={cn('text-[0.7rem] font-medium tracking-wide uppercase', onDark ? 'text-white/75' : 'text-muted')}>{t.meta.universityParent}</span>
         <span className={cn('text-sm font-bold', onDark ? 'text-white' : 'text-primary')}>{t.meta.universityName}</span>

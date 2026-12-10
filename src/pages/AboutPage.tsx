@@ -26,9 +26,9 @@ export default function AboutPage() {
       {/* Page hero */}
       <section className="relative isolate overflow-hidden bg-primary">
         <img src={banner} alt="" aria-hidden className="absolute inset-0 -z-20 size-full object-cover" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/85 via-primary/75 to-primary/40" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-primary-950/85 via-primary/75 to-primary/40" />
         <div className="container-page py-20 text-white md:py-28">
-          <p className="mb-3 text-xs font-semibold tracking-[0.14em] text-sky-300 uppercase">{t.about.pageTitle}</p>
+          <p className="mb-3 text-xs font-semibold tracking-[0.14em] text-accent-200 uppercase">{t.about.pageTitle}</p>
           <h1 className="max-w-3xl text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">{t.about.heroTitle}</h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">{t.about.heroBody}</p>
         </div>
@@ -48,7 +48,7 @@ export default function AboutPage() {
           <SectionHeading eyebrow={t.nav.map} title={t.about.overviewTitle} className="mb-6" />
           <p className="mb-6 text-base leading-relaxed text-muted">{t.about.overviewBody}</p>
           {data && (
-            <Link to="/map" aria-label={t.home.overviewMapCta} className="block overflow-hidden rounded-[var(--radius-panel)] bg-[#dde5ee] shadow-soft ring-1 ring-line">
+            <Link to="/map" aria-label={t.home.overviewMapCta} className="block overflow-hidden rounded-[var(--radius-panel)] bg-primary-100 shadow-soft ring-1 ring-line">
               <MiniMap locations={data.locations} showLabels label={t.map.mapLabel} className="aspect-[950/1030] max-h-[420px] w-full" />
             </Link>
           )}

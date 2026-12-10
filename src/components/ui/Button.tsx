@@ -9,7 +9,7 @@ const base =
   'inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap select-none transition-[background-color,color,border-color,box-shadow] duration-200 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-secondary text-white shadow-sm hover:bg-secondary-hover active:bg-primary',
+  primary: 'bg-accent-strong text-white shadow-sm hover:bg-accent-strong-hover active:bg-primary',
   secondary: 'bg-primary text-white shadow-sm hover:bg-primary-hover active:bg-ink',
   outline: 'border border-line bg-white text-ink hover:border-primary hover:text-primary active:bg-primary-50',
   ghost: 'text-ink hover:bg-surface active:bg-primary-50',

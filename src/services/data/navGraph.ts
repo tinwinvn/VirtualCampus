@@ -2,10 +2,10 @@
  * Wayfinding data: GPS calibration + the walkable path network.
  * Coordinates share the SVG user space of MAP_VIEWBOX / Location.mapShape.
  *
- * ✎ EDIT HERE once real measurements are available:
- *   1. GEO_ANCHORS – stand on 3+ recognisable spots (gate, flagpole, a building
- *      corner), read lat/lng from a phone, and pair each with its map x/y.
- *      Spread them across the campus and keep them off one straight line.
+ * ✎ EDIT HERE when better measurements are available:
+ *   1. GEO_ANCHORS – recognisable spots (gate, court, a building corner) with
+ *      their lat/lng and map x/y. Spread them across the campus and keep them
+ *      off one straight line; more anchors average out errors.
  *   2. NAV_NODES / NAV_EDGES – walkway junctions and the paths between them,
  *      traced from the official map. Every edge is walkable in both directions.
  *   3. NAV_ENTRANCES – the node where each location is entered.
@@ -13,18 +13,27 @@
 import type { GeoAnchor } from '@/utils/geo'
 
 /**
- * PLACEHOLDER. Assumes map-up = north and ≈ 0.3 m per map unit, anchored near
- * 71 Ngũ Hành Sơn, Đà Nẵng. Replace with measured values, then set
- * GEO_CALIBRATED to true.
+ * Landmarks matched between OpenStreetMap (© OpenStreetMap contributors, ODbL)
+ * and this map. The map is NOT north-up: Ngũ Hành Sơn street (bottom edge)
+ * runs north–south, so map-up is roughly east-north-east and map-left is north.
+ * The least-squares fit gives ≈ 0.28 m per map unit and lands every anchor
+ * within ~5–19 m of its map position (the traced map is not perfectly to scale
+ * around Buildings A/C/D). Points measured on site with a phone (see the
+ * "copy measured GPS points" button in the directions panel) can replace these.
  */
 export const GEO_ANCHORS: readonly GeoAnchor[] = [
-  { lat: 16.048600, lng: 108.243700, x: 319, y: 963 }, // main gate (south)
-  { lat: 16.048600, lng: 108.245068, x: 807, y: 963 }, // Building G gate (south-east)
-  { lat: 16.050346, lng: 108.244791, x: 708, y: 315 }, // K53 gate (north)
+  { lat: 16.047549, lng: 108.238958, x: 319, y: 963 }, // main gate on Ngũ Hành Sơn
+  { lat: 16.046406, lng: 108.239194, x: 807, y: 969 }, // Building G gate on Ngũ Hành Sơn
+  { lat: 16.048001, lng: 108.240202, x: 294, y: 437 }, // basketball court
+  { lat: 16.047764, lng: 108.240298, x: 422, y: 437 }, // football pitch
+  { lat: 16.047257, lng: 108.240451, x: 600, y: 437 }, // sports hall
+  { lat: 16.047501, lng: 108.240640, x: 572, y: 315 }, // An Thượng 16 street at the campus wall
+  { lat: 16.048450, lng: 108.239200, x: 120, y: 792 }, // Buildings A + C
+  { lat: 16.048406, lng: 108.239987, x: 100, y: 440 }, // Building D
 ]
 
-/** False while GEO_ANCHORS are placeholders; the UI warns that GPS may be off. */
-export const GEO_CALIBRATED = false
+/** True once GEO_ANCHORS come from real coordinates; otherwise the UI warns that GPS may be off. */
+export const GEO_CALIBRATED = true
 
 export const NAV_NODES: Readonly<Record<string, readonly [number, number]>> = {
   gateAn: [572, 315],

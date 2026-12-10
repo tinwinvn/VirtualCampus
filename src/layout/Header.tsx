@@ -49,6 +49,7 @@ export function Header({ compact = false }: { compact?: boolean }) {
 
   return (
     <header className={cn('relative z-50 border-b border-line bg-white/95 backdrop-blur', !compact && 'sticky top-0')}>
+      <div className="brand-band" aria-hidden />
       <a href="#main" className="sr-only rounded-full bg-primary px-4 py-2 text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50">
         {t.nav.skipToContent}
       </a>

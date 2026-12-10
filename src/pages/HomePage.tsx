@@ -120,7 +120,7 @@ export default function HomePage() {
             <Link
               to="/map"
               aria-label={t.home.overviewMapCta}
-              className="group relative block overflow-hidden rounded-[var(--radius-panel)] bg-[#dde5ee] shadow-panel ring-1 ring-line"
+              className="group relative block overflow-hidden rounded-[var(--radius-panel)] bg-primary-100 shadow-panel ring-1 ring-line"
             >
               <MiniMap locations={data.locations} showLabels label={t.map.mapLabel} className="aspect-[950/1030] w-full transition-transform duration-700 group-hover:scale-[1.02]" />
               <span className="absolute right-4 bottom-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-primary shadow-panel">
@@ -134,7 +134,7 @@ export default function HomePage() {
           <section aria-labelledby="facilities-title" className="bg-primary py-16 text-white md:py-24">
             <div className="container-page">
               <div className="mb-10 space-y-2">
-                <p className="text-xs font-semibold tracking-[0.14em] text-sky-300 uppercase">{t.home.facilitiesEyebrow}</p>
+                <p className="text-xs font-semibold tracking-[0.14em] text-accent-200 uppercase">{t.home.facilitiesEyebrow}</p>
                 <h2 id="facilities-title" className="text-2xl font-bold tracking-tight sm:text-3xl">
                   {t.home.facilitiesTitle}
                 </h2>

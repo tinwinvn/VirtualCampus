@@ -212,6 +212,7 @@ export const en: Dictionary = {
     calibrateReset: 'Remove alignment',
     uncalibrated: 'The map is not yet calibrated for GPS, so your position may be off.',
     accuracy: 'GPS accuracy about {n} m',
+    lowAccuracy: 'GPS is imprecise (about {n} m error), so your position may be off. Moving outdoors helps, or use “I am standing at…” below.',
     youAreHere: 'You are here',
     start: 'Start',
     destination: 'Destination',

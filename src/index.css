@@ -9,25 +9,37 @@
 @theme {
   --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* Brand */
-  --color-primary: #17365d;
-  --color-primary-hover: #0f2747;
-  --color-primary-50: #eef3fa;
-  --color-primary-100: #d9e4f2;
-  --color-secondary: #2563eb;
-  --color-secondary-hover: #1d4ed8;
-  --color-secondary-50: #eff6ff;
+  /* Brand — sampled from src/assets/Logo_due.png.
+   * Shield navy #17488B · "D" orange #F16422 · "U" green #008D46 · "E" blue #005FA6.
+   * The pure orange/green are only 3.2:1 / 4.3:1 with white, so text and
+   * white-on-colour buttons use the *-strong variants (≥ 4.8:1). */
+  --color-primary: #17488b;
+  --color-primary-hover: #103668;
+  --color-primary-950: #0b2346;
+  --color-primary-50: #edf2f9;
+  --color-primary-100: #d5e0ef;
+  --color-secondary: #005fa6;
+  --color-secondary-hover: #004c85;
+  --color-secondary-50: #e8f1f9;
+  --color-accent: #f16422;
+  --color-accent-strong: #c8470f;
+  --color-accent-strong-hover: #a63a0b;
+  --color-accent-50: #fef0e8;
+  --color-accent-200: #ffc29e;
+  --color-brand-green: #008d46;
+  --color-brand-green-strong: #007a3d;
+  --color-brand-green-50: #e6f4ec;
 
-  /* Neutrals */
-  --color-surface: #f5f7fa;
+  /* Neutrals (cool, tinted toward the navy) */
+  --color-surface: #f4f7fb;
   --color-ink: #1f2937;
   --color-muted: #4b5563;
-  --color-line: #e5e7eb;
+  --color-line: #e2e8f0;
 
   /* Map */
-  --color-map-ground: #eef3f8;
-  --color-map-outside: #d6dbe1;
-  --color-map-road: #17365d;
+  --color-map-ground: #eef3f9;
+  --color-map-outside: #d6dce4;
+  --color-map-road: #17488b;
 
   /* Radius */
   --radius-card: 1rem;
@@ -89,6 +101,11 @@
   }
   .eyebrow {
     @apply text-xs font-semibold tracking-[0.14em] text-secondary uppercase;
+  }
+  /* The logo's D · U · E colours, in order: the site's one brand signature. */
+  .brand-band {
+    height: 4px;
+    background: linear-gradient(90deg, var(--color-accent) 0 33.34%, var(--color-brand-green) 33.34% 66.67%, var(--color-secondary) 66.67% 100%);
   }
   .glass {
     @apply border border-white/60 bg-white/92 backdrop-blur-md;

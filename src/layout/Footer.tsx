@@ -10,6 +10,7 @@ export function Footer() {
 
   return (
     <footer className="bg-primary text-white">
+      <div className="brand-band" aria-hidden />
       <div className="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="space-y-4">
           <Logo onDark />

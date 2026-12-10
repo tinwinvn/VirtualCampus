@@ -54,7 +54,7 @@ export function DirectionsPanel({ locations, origin, destination, room, nav, onO
 
         {/* From / To */}
         <div className="relative space-y-3">
-          <Field label={w.from} marker={<span className="size-3 rounded-full border-[3px] border-green-600 bg-white" />}>
+          <Field label={w.from} marker={<span className="size-3 rounded-full border-[3px] border-brand-green bg-white" />}>
             <select
               value={origin ?? ''}
               onChange={(e) => onOriginChange(e.target.value || null)}
@@ -133,7 +133,7 @@ function Field({ label, marker, children }: { label: string; marker: ReactNode; 
     <label className="relative block">
       <span className="mb-1 block text-xs font-semibold text-muted">{label}</span>
       <span className="relative block">
-        <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2" aria-hidden>
+        <span className="pointer-events-none absolute top-1/2 left-4 flex -translate-y-1/2" aria-hidden>
           {marker}
         </span>
         {children}
@@ -162,7 +162,12 @@ function Summary({ nav, origin, destinationName }: { nav: NavigationState; origi
           </p>
         </div>
         <p className="mt-3 text-sm leading-relaxed text-muted">{live ? w.live : w.preview}</p>
-        {live && nav.accuracyM > 0 && <p className="mt-1 text-xs text-muted">{format(w.accuracy, { n: nav.accuracyM })}</p>}
+        {live && nav.accuracyM > 0 && !nav.lowAccuracy && <p className="mt-1 text-xs text-muted">{format(w.accuracy, { n: nav.accuracyM })}</p>}
+        {nav.lowAccuracy && (
+          <Notice tone="warn" icon={<TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />}>
+            {format(w.lowAccuracy, { n: nav.accuracyM })}
+          </Notice>
+        )}
       </div>
     )
   }
